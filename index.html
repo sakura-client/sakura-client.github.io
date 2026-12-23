@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sakura Client: free Fabric client for Minecraft 1.21.11</title>
+<meta name="description" content="Sakura Client is a free Fabric client for Minecraft 1.21.11 with custom skies and a glass click GUI.">
+<link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d0b17;--plum:#3a142c;--rose:#ff8fb8;--petal:#ffe3ee;--accent:var(--rose)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:400 16px/1.65 Poppins,system-ui,sans-serif;color:var(--petal);background:var(--ink);padding-bottom:96px}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.shade{position:fixed;inset:0;z-index:-1;background:#1d0b17;opacity:.15;transition:opacity .2s linear}
+.glass{background:rgba(58,20,44,.55);border:1px solid rgba(255,227,238,.25);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 20px 60px rgba(29,11,23,.35)}
+section{max-width:1180px;margin:0 auto;padding:110px 22px 0;scroll-margin-top:0}
+h1{font-size:clamp(3.4rem,13vw,10rem);line-height:.9;font-weight:800;letter-spacing:-.045em;color:#fff;text-shadow:0 8px 40px rgba(58,20,44,.55)}
+h2{font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;font-weight:600;letter-spacing:-.025em;color:#fff;margin-bottom:14px}
+.lead{max-width:52ch;margin-bottom:34px}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding-bottom:40px}
+.intro>img{width:104px;height:104px;border-radius:28px;margin-bottom:22px;animation:float 6s ease-in-out infinite}
+.hero h1 span{display:inline-block;animation:bloom 1s cubic-bezier(.2,.9,.2,1) both}
+.hero h1 span+span{animation-delay:.14s}
+.hero p{margin:22px 0 28px;font-weight:500;text-shadow:0 2px 14px #3a142c}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{padding:14px 30px;border-radius:99px;font-weight:600;text-decoration:none;transition:transform .25s}
+.btn:hover{transform:translateY(-3px)}
+.main{background:#fff;color:var(--ink)}
+.gui{perspective:1400px}
+.gui img{display:block;width:100%;border-radius:22px;border:1px solid rgba(255,227,238,.3);box-shadow:0 40px 90px rgba(29,11,23,.6);transition:transform .35s ease-out}
+.cats{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:28px;list-style:none}
+.cats b{font-size:2rem;color:#fff;margin-right:8px}
+.stage{position:relative;aspect-ratio:2/1;border-radius:26px;overflow:hidden;min-height:260px}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage img.new{animation:reveal .9s cubic-bezier(.6,0,.2,1) both}
+.picks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+.picks button{font:500 .9rem Poppins,sans-serif;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+.picks img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:12px;border:2px solid transparent;margin-bottom:6px;transition:transform .25s,border-color .25s}
+.picks button:hover img{transform:translateY(-4px)}
+.picks [aria-pressed=true] img{border-color:var(--accent)}
+.steps{list-style:none;counter-reset:s;border-radius:26px;padding:12px 30px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:70px 1fr;padding:22px 0;border-bottom:1px solid rgba(255,227,238,.18)}
+.steps li:last-child{border:0}
+.steps li::before{content:counter(s);font-size:2.4rem;font-weight:800;color:var(--accent);line-height:1.1}
+.steps strong{display:block;color:#fff;font-size:1.1rem}
+.end{text-align:center}
+.end .lead{margin-inline:auto}
+footer{font-size:.82rem;text-align:center;max-width:620px;margin:80px auto 0;padding:0 22px;opacity:.8}
+nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:7px;border-radius:99px;z-index:5;white-space:nowrap}
+nav a{padding:9px 16px;border-radius:99px;text-decoration:none;font-size:.9rem;font-weight:500;transition:background .3s,color .3s}
+nav a:hover{background:rgba(255,227,238,.18)}
+nav a.on{background:var(--accent);color:var(--ink)}
+@keyframes bloom{from{opacity:0;transform:translateY(50px) scale(.9);filter:blur(16px)}}
+@keyframes float{50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes reveal{from{clip-path:circle(0% at var(--x) 100%)}to{clip-path:circle(150% at var(--x) 100%)}}
+@media(max-width:640px){.picks{grid-template-columns:repeat(3,1fr)}nav a{padding:8px 11px;font-size:.8rem}section{padding-top:80px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+body{overflow-x:clip}
+.bg{animation:drift 24s ease-in-out infinite alternate}
+#petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.bar{position:fixed;top:0;left:0;height:4px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);z-index:6}
+.marquee{overflow:hidden;rotate:-3deg;margin:60px -30px 0;background:var(--accent);color:var(--ink);font-weight:800;font-size:clamp(1.3rem,3vw,2.2rem);padding:12px 0;white-space:nowrap;transition:background .4s}
+.marquee+.marquee{rotate:2deg;margin-top:-20px;background:var(--plum);color:var(--petal)}
+.marquee div{display:inline-block;animation:run 30s linear infinite}
+.marquee+.marquee div{animation-direction:reverse}
+.marquee span{margin-right:44px}
+.split{display:grid;grid-template-columns:1fr 1.5fr;gap:40px;align-items:start}
+.split>header{position:sticky;top:60px}
+.tabs,.themes{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button,.themes button{font:600 .95rem Poppins,sans-serif;color:var(--petal);background:rgba(58,20,44,.6);border:1px solid rgba(255,227,238,.25);border-radius:99px;padding:10px 20px;cursor:pointer;transition:transform .2s,background .3s}
+.tabs button:hover,.themes button:hover{transform:translateY(-3px)}
+.tabs [aria-pressed=true],.themes [aria-pressed=true]{background:var(--accent);color:var(--ink)}
+.mods{display:flex;flex-wrap:wrap;gap:8px;border-radius:26px;padding:24px;min-height:340px;align-content:flex-start}
+.mods span{padding:6px 14px;border-radius:99px;background:rgba(255,227,238,.14);font-size:.88rem;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i)*14ms)}
+.themes{justify-content:center}
+.faq details{border-radius:20px;padding:18px 24px;margin-bottom:12px}
+.faq summary{cursor:pointer;font-weight:600;color:#fff}
+.faq details[open] p{animation:pop .4s both;margin-top:8px}
+.btn.main{animation:glow 2.6s ease-out infinite}
+.js .rv{opacity:0;translate:0 70px;scale:.94;filter:blur(10px);transition:opacity .8s,translate .9s cubic-bezier(.2,.9,.2,1),scale .9s,filter .8s,transform .25s;transition-delay:var(--d,0s)}
+.js .rv.left{translate:-90px 0}
+.js .rv.in{opacity:1;translate:0 0;scale:1;filter:none}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.14) translate(-2%,1.5%)}}
+@keyframes run{to{transform:translateX(-50%)}}
+@keyframes pop{from{opacity:0;scale:.5}}
+@keyframes glow{from{box-shadow:0 0 0 0 var(--accent)}to{box-shadow:0 0 0 18px transparent}}
+@media(max-width:800px){.split{grid-template-columns:1fr}.split>header{position:static}}
+.hero{max-width:1500px;display:grid;grid-template-columns:.85fr 1.15fr;align-items:center;align-content:center;gap:48px;text-align:left;padding:60px 32px}
+.hero h1{font-size:clamp(3.6rem,9vw,8.5rem)}
+.hero .btns{justify-content:flex-start}
+.hero .gui img{height:auto}
+@media(max-width:900px){.hero{grid-template-columns:1fr;text-align:center;padding:50px 20px}.hero .btns{justify-content:center}}
+</style>
+</head>
+<body>
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="bar"></div>
+<video class="bg" src="bg.mp4" poster="bg.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+<div class="shade"></div>
+
+<section class="hero" id="top">
+  <div class="intro">
+    <img src="icon.png" alt="Sakura Client logo">
+    <h1><span>Sakura</span><br><span>Client</span></h1>
+    <p>A free Fabric client for Minecraft 1.21.11, with our own custom skies.</p>
+    <div class="btns"><a class="btn main" href="SakuraClient-v2.jar" download>Download free</a><a class="btn glass" href="https://discord.gg/sakura-client" target="_blank" rel="noopener">Join the Discord</a></div>
+  </div>
+  <div class="gui"><img src="gui.png" alt="Sakura Client click GUI"></div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div></div></div>
+<div class="marquee" aria-hidden="true"><div></div></div>
+
+<section id="gui">
+  <h2>Everything in one glass menu</h2>
+  <p class="lead">Open the click GUI, flip a switch, keep playing. Themes, blur and layout are yours to tune.</p>
+  <div class="gui"><img src="gui.webm" alt="Sakura Client click GUI showing the Combat, Movement, Player, Render, Misc and Settings panels" loading="lazy"></div>
+  <ul class="cats"><li><b>57</b>Render</li><li><b>41</b>Misc</li><li><b>22</b>Combat</li><li><b>5</b>Movement</li><li><b>5</b>Player</li></ul>
+</section>
+
+<section id="modules" class="split">
+  <header><h2>Browse the modules</h2><p class="lead">Choose a category to see what's inside.</p><div class="tabs" id="tabs"></div></header>
+  <div class="mods glass" id="mods"></div>
+</section>
+
+<section id="skies">
+  <h2>Pick your sky</h2>
+  <p class="lead">Five skies made for Sakura. Tap one to see it take over.</p>
+  <div class="stage" id="stage"><img src="skies/rose-coast.webp" alt="Rose Coast sky"></div>
+  <div class="picks" id="picks"></div>
+</section>
+
+<section class="end">
+  <h2>Make the menu yours</h2>
+  <p class="lead">Seven themes in the settings panel. Try their colors on this page.</p>
+  <div class="themes" id="themes"></div>
+</section>
+
+<section id="install">
+  <h2>Ready in a minute</h2>
+  <p class="lead">Already play modded? You only need the last step.</p>
+  <ol class="steps glass">
+    <li><div><strong>Install Java 21</strong>Current Minecraft launchers already include it.</div></li>
+    <li><div><strong>Install Fabric</strong>Get Fabric Loader 0.19 or newer for Minecraft 1.21.11.</div></li>
+    <li><div><strong>Add Fabric API</strong>Drop it into your mods folder.</div></li>
+    <li><div><strong>Add Sakura</strong>Put SakuraClient-v2.jar in mods and start the game.</div></li>
+  </ol>
+</section>
+
+<section class="faq">
+  <h2>Questions</h2>
+  <details class="glass"><summary>Is Sakura free?</summary><p>Yes. Download it and drop it into your mods folder.</p></details>
+  <details class="glass"><summary>Which version do I need?</summary><p>Minecraft 1.21.11 with Fabric Loader 0.19 or newer, Fabric API and Java 21.</p></details>
+  <details class="glass"><summary>Can I use it on any server?</summary><p>Many servers ban clients with combat modules. Check the rules first, or you may get banned.</p></details>
+  <details class="glass"><summary>Where do I get help?</summary><p>On our Discord: discord.gg/sakura-client.</p></details>
+</section>
+
+<section class="end">
+  <h2>Come say hi</h2>
+  <p class="lead">Updates, support and the community are on our Discord.</p>
+  <div class="btns">
+    <a class="btn main" href="https://discord.gg/sakura-client" target="_blank" rel="noopener">discord.gg/sakura-client</a>
+    <a class="btn glass" href="SakuraClient-v2.jar" download>Download free</a>
+  </div>
+</section>
+
+<footer>© 2026 Sakura Client. Not affiliated with Mojang or Microsoft. Using a client may break the rules of some servers. You are responsible for how you use it.</footer>
+
+<nav class="glass" aria-label="Main"><a href="#top">Home</a><a href="#gui">GUI</a><a href="#modules">Modules</a><a href="#skies">Skies</a><a href="#install">Install</a><a href="https://discord.gg/sakura-client" target="_blank" rel="noopener">Discord</a></nav>
+
+<script>
+const skies=[['rose-coast','Rose Coast','#ff8fb8'],['sunset','Sunset','#ffc857'],['pastel','Pastel','#c9b6ff'],['rain','Rain','#6cc4ff'],['constellations','Constellations','#9fe8ff']];
+const stage=document.getElementById('stage'),picks=document.getElementById('picks');
+let current='rose-coast';
+skies.forEach(([id,name,color],i)=>{
+  const b=document.createElement('button');
+  b.innerHTML=`<img src="skies/${id}.webp" alt="" loading="lazy">${name}`;
+  b.setAttribute('aria-pressed',i===0);
+  b.onclick=()=>{
+    if(id===current)return; current=id;
+    [...picks.children].forEach(x=>x.setAttribute('aria-pressed',x===b));
+    document.documentElement.style.setProperty('--accent',color);
+    const img=new Image();
+    img.src=`skies/${id}.webp`; img.alt=name+' sky'; img.className='new';
+    img.style.setProperty('--x',(i*20+10)+'%');
+    stage.append(img);
+    setTimeout(()=>{while(stage.children.length>1&&stage.firstChild!==img)stage.firstChild.remove()},950);
+  };
+  picks.append(b);
+});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(still)document.querySelector('.bg').pause();
+const box=document.querySelector('#gui .gui'),shot=box.firstElementChild;
+if(!still&&matchMedia('(hover:hover)').matches){
+  box.onmousemove=e=>{const r=box.getBoundingClientRect();
+    shot.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*7}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*7}deg)`};
+  box.onmouseleave=()=>shot.style.transform='';
+}
+const links=[...document.querySelectorAll('nav a[href^="#"]')];
+function onScroll(){
+  document.querySelector('.shade').style.opacity=Math.min(.15+scrollY/innerHeight*.6,.72);
+  let on=links[0];
+  links.forEach(a=>{if(document.querySelector(a.hash).getBoundingClientRect().top<innerHeight*.5)on=a});
+  links.forEach(a=>a.classList.toggle('on',a===on));
+}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+const data={
+Render:'Ambience,Aurora,Block Highlight,Block Wave,Bloom,Body Aura,Break Effects,Cape,Caustics,Clouds,Color Grading,Companion,Constellations,Custom Sky,Damage Numbers,Embers,FOV+,Fireflies,Fireworks,Fishing FX,Flight FX,Footsteps,Force Field,Freecam,Full Bright,Glass Player,Halo Hat,Hand Aura,Magic Circle,Meteors,Sky Lyrics,Wings',
+Misc:'Armor,Cinematic,Clean UI,Clock,Compass,Coordinates,Crosshair,Death Point,Durability,Dynamic Island,HUD Editor,Keystrokes,Module List,Notifications,Now Playing,Performance,Potions,Session Info,Watermark,Zoom',
+Combat:'Aim Assist,Anti Aim,Auto Clicker,Auto Mace,Backtrack,Breach Swap,Criticals,Crystal Optimizer,Hitboxes,Kill Aura,Reach,Silent Aim,Triggerbot,Velocity,W-Tap',
+Movement:'Anti Web,BunnyHop,Combo Strafe,Speed,Target Strafe',
+Player:'Animations,Aspect Ratio,Camera,Perspective,Removals'};
+const $=q=>document.querySelector(q),$$=q=>document.querySelectorAll(q);
+function chips(host,names,pick){names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===0);
+  b.onclick=()=>{[...host.children].forEach(x=>x.setAttribute('aria-pressed',x===b));pick(n,i)};host.append(b)})}
+const show=c=>$('#mods').innerHTML=data[c].split(',').map((m,i)=>`<span style="--i:${i}">${m}</span>`).join('');
+chips($('#tabs'),Object.keys(data),show);show('Render');
+const colors=['#ff8fb8','#7d9cff','#d8d8d8','#bfe8f2','#b98cff','#ffc2d4','#7fd6a4'];
+chips($('#themes'),['Sakura','Midnight','Monochrome','Frost','Amethyst','Pure Glass','Custom'],(n,i)=>document.documentElement.style.setProperty('--accent',colors[i]));
+$$('.marquee div').forEach((d,i)=>{const t=data[i?'Misc':'Render'].split(',').slice(0,14).map(m=>`<span>${m} ✿</span>`).join('');d.innerHTML=t+t});
+
+if(!still){
+  document.documentElement.classList.add('js');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add('in');io.unobserve(el);
+    const n=el.querySelector&&el.querySelector('.cats b, :scope>b');
+    if(n){const end=+n.textContent,t0=performance.now();(function f(t){const p=Math.min(Math.max(t-t0,0)/1200,1);n.textContent=Math.round(end*p);if(p<1)requestAnimationFrame(f)})(t0)}
+  }),{threshold:.12});
+  $$('h2,.lead,.cats li,.stage,.picks button,.steps li,.faq details,.themes button,.tabs,.mods,footer').forEach(el=>{
+    el.classList.add('rv');
+    if(el.matches('.steps li'))el.classList.add('left');
+    el.style.setProperty('--d',([...el.parentNode.children].indexOf(el)%7)*.08+'s');
+    el.addEventListener('transitionend',e=>{if(e.target===el&&e.propertyName==='translate'){el.style.setProperty('--d','0s')}});
+    io.observe(el)});
+
+  const hero=$('.hero'),gui=$('#gui .gui'),bar=$('.bar');
+  const scrub=()=>{
+    bar.style.transform=`scaleX(${scrollY/(document.body.scrollHeight-innerHeight)})`;
+    const h=Math.min(scrollY/innerHeight,1);
+    hero.style.opacity=1-h*.9;hero.style.translate=`0 ${h*120}px`;
+    const p=Math.min(Math.max((gui.getBoundingClientRect().top-innerHeight*.15)/(innerHeight*.85),0),1);
+    gui.style.transform=`perspective(1400px) rotateX(${p*32}deg) scale(${1-p*.18})`;
+  };
+  addEventListener('scroll',scrub,{passive:true});scrub();
+
+  const c=$('#petals'),x=c.getContext('2d');let W,H;
+  const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight};size();addEventListener('resize',size);
+  const P=Array.from({length:innerWidth<700?28:65},()=>({x:Math.random()*W,y:Math.random()*H,r:4+Math.random()*7,v:.4+Math.random()*1.2,a:Math.random()*6}));
+  let mx=0;addEventListener('pointermove',e=>mx=e.clientX/W-.5);
+  (function fall(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,183,210,.75)';
+    for(const p of P){p.y+=p.v;p.a+=.02;p.x+=Math.sin(p.a)*.8-mx*p.v;
+      if(p.y>H+20){p.y=-20;p.x=Math.random()*W}p.x=(p.x+W)%W;
+      x.beginPath();x.ellipse(p.x,p.y,p.r,p.r*.55*(.4+Math.abs(Math.cos(p.a))),p.a,0,7);x.fill()}
+    requestAnimationFrame(fall)})();
+  const v=$('.bg');v.play().catch(()=>addEventListener('pointerdown',()=>v.play(),{once:true}));
+}
+</script>
+</body>
+</html>
